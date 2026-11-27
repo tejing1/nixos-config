@@ -135,7 +135,7 @@
            '';
          });
 
-      xsession.windowManager.i3.config.assigns."12" = [{ class = "^Vieb$"; instance = "^vieb$"; }];
+      xsession.windowManager.i3.config.assigns."12" = [{ instance = "com.github.jelmerro.vieb"; class = "com.github.Jelmerro.Vieb"; }];
       xsession.windowManager.i3.config.startup = [{ command = "${my.browser}"; always = false; notification = false; }];
 
     };
