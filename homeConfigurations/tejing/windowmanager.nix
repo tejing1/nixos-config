@@ -112,7 +112,7 @@
             };
             execer = [ "cannot:${my.browser}" ];
           } ''
-            mybrowser -- "$(xclip -o -t UTF8_STRING -selection primary)" && i3-msg 'workspace number 12'
+            mybrowser "$(xclip -o -t UTF8_STRING -selection primary)" && i3-msg 'workspace number 12'
           ''
         }";
 

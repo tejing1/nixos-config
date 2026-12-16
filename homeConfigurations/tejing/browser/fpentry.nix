@@ -23,7 +23,16 @@
         inputs = [ my.launch.pkg ];
         execer = [ "cannot:${my.launch}" ]; # false. working around it with antiquoting
       } ''
-        exec mylaunch app vieb ${my.using.unstable.pkgs.vieb}/bin/vieb "$@"
+        if [ "$#" -eq 0 ]; then
+          exec mylaunch app vieb ${my.using.unstable.pkgs.vieb}/bin/vieb "$@"
+        else
+          while [ "$#" -gt 0 ]; do
+            # mylaunch app vieb ${my.using.unstable.pkgs.vieb}/bin/vieb "$1"
+            # FIXME Workaround for url send failure starting in 12.12.1. Switch back to commented version above when fixed:
+            mylaunch app vieb ${my.using.unstable.pkgs.vieb}/bin/vieb --execute-dur=100 --execute="tabnew $1"
+            shift 1
+          done
+        fi
       '';
       home.packages = builtins.attrValues {
         inherit (pkgs) brave;
@@ -65,7 +74,8 @@
         cat <<EOF >"$dir/viebrc"
         set guitabbar=never
         set guinavbar=onupdate
-        set mouse-=guiontop
+        # FIXME This causes vieb to hang on startup starting with 12.12.0. Uncomment when fixed:
+        #set mouse-=guiontop
         set menupage=globalasneeded
         set windowtitle=%title
         set nativetheme=dark
