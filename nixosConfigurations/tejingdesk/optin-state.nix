@@ -23,45 +23,66 @@
       sed -e 's:^[^ ]\+ /var/log .\+$:L /var/log - - - - /mnt/cache/tejingdesk/logs:' ${config.systemd.package}/example/tmpfiles.d/var.conf > $out
     '';
 
-    # just before mounting, create empty subvolume where nixos' mounting code expects it
-    boot.initrd.postDeviceCommands = lib.mkAfter ''
-      # wait for device to show up
-      waitDevice ${config.fileSystems."/".device}
+    boot.initrd.systemd.mounts = [
+      {
+        name = "deviceroot.mount";
+        after = [ "initrd-root-device.target" ];
 
-      # temporarily mount subvolume '/' of lvm/cache
-      mkdir -p /mnt
-      mount -o subvol=/ ${config.fileSystems."/".device} /mnt
+        what = config.fileSystems."/".device;
+        where = "/deviceroot";
+        type = config.fileSystems."/".fsType;
+        options = "subvol=/";
+      }
+    ];
 
-      # do something sensible with leftover root subvolume, if present
-      if [ -e /mnt/tejingdesk/root/new ]; then
-          mv /mnt/tejingdesk/root/new /mnt/tejingdesk/root/root-$(($(ls /mnt/tejingdesk/root/ | grep -Eo '[0-9]+$' | sort -n | tail -n 1 ) + 1))
-      fi
+    boot.initrd.systemd.services.create-root-subvolume = {
+      wantedBy = [ "initrd.target" ];
+      unitConfig.RequiresMountsFor = "/deviceroot";
+      before = [ "sysroot.mount" ];
+      serviceConfig.Type = "oneshot";
+      description = "Root Subvolume Creator";
 
-      # create new root subvolume
-      btrfs subvolume create /mnt/tejingdesk/root/new
+      path = [ pkgs.coreutils pkgs.gnugrep pkgs.btrfs-progs ];
+      script = ''
+        # do something sensible with leftover root subvolume, if present
+        if [ -e /deviceroot/tejingdesk/root/new ]; then
+          mv /deviceroot/tejingdesk/root/new /deviceroot/tejingdesk/root/root-$(($(ls /deviceroot/tejingdesk/root/ | grep -Eo '[0-9]+$' | sort -n | tail -n 1 ) + 1))
+        fi
 
-      # unmount temporary mount of subvolume '/'
-      umount /mnt
-      rmdir /mnt
-    '';
+        # create new root subvolume
+        btrfs subvolume create /deviceroot/tejingdesk/root/new
 
-    # just after mounting, move the mounted subvolume to a unique name and setup any early redirects
-    boot.initrd.postMountCommands = lib.mkBefore ''
-      # move new subvolume to unique name
-      mv $targetRoot/mnt/cache/tejingdesk/root/new $targetRoot/mnt/cache/tejingdesk/root/root-$(($(ls $targetRoot/mnt/cache/tejingdesk/root/ | grep -Eo '[0-9]+$' | sort -n | tail -n 1 ) + 1))
+        # create needed directories
+        mkdir -p /deviceroot/tejingdesk/root/new/var/lib/systemd
 
-      # create needed directories
-      mkdir -p $targetRoot/var/lib/systemd/timesync
+        # link state that's needed before tmpfiles.d is up and running
+        ln -snfT /mnt/cache/tejingdesk/logs                /deviceroot/tejingdesk/root/new/var/log
+        ln -snfT /mnt/persist/tejingdesk/nixos_id_maps     /deviceroot/tejingdesk/root/new/var/lib/nixos
+        ln -snfT /mnt/cache/tejingdesk/systemd/random-seed /deviceroot/tejingdesk/root/new/var/lib/systemd/random-seed
+        ln -snfT /mnt/cache/tejingdesk/systemd/timers      /deviceroot/tejingdesk/root/new/var/lib/systemd/timers
+      '';
+    };
 
-      # link state that's needed before tmpfiles.d is up and running
-      ln -snfT /mnt/cache/tejingdesk/logs $targetRoot/var/log
-      ln -snfT /mnt/persist/tejingdesk/nixos_id_maps $targetRoot/var/lib/nixos
-      ln -snfT /mnt/cache/tejingdesk/systemd/random-seed $targetRoot/var/lib/systemd/random-seed
-      ln -snfT /mnt/cache/tejingdesk/systemd/timers $targetRoot/var/lib/systemd/timers
+    fileSystems."/var/lib/systemd/timesync" = {
+      device = "/mnt/cache/tejingdesk/systemd/timesync";
+      fsType = "none";
+      options = [ "bind" ];
+      neededForBoot = true;
+    };
 
-      # needs to be a bind mount because the activation script reacts to symlinks
-      mount -o bind $targetRoot/mnt/cache/tejingdesk/systemd/timesync $targetRoot/var/lib/systemd/timesync
-    '';
+    boot.initrd.systemd.services.rename-root-subvolume = {
+      wantedBy = [ "initrd.target" ];
+      unitConfig.RequiresMountsFor = "/deviceroot";
+      after = [ "sysroot.mount" ];
+      serviceConfig.Type = "oneshot";
+      description = "Root Subvolume Renamer";
+
+      path = [ pkgs.coreutils pkgs.gnugrep ];
+      script = ''
+        # move new subvolume to unique name
+        mv /deviceroot/tejingdesk/root/new /deviceroot/tejingdesk/root/root-$(($(ls /deviceroot/tejingdesk/root/ | grep -Eo '[0-9]+$' | sort -n | tail -n 1 ) + 1))
+      '';
+    };
 
     # clean up old root subvolumes periodically
     # leaves a minimum of 'keepAtLeast' copies

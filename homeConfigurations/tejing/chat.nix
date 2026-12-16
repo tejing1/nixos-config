@@ -21,7 +21,7 @@
       { class = "^element$"; instance = "^element$"; }
       { class = "^discourse$"; instance = "^discourse$"; }
       { class = "^URxvt$"; instance = "^weechat$"; }
-      { class = "^Signal$"; instance = "^signal$"; }
+      { class = "^signal$"; instance = "^signal$"; }
     ];
   };
 }

@@ -4,7 +4,7 @@
     "steam-unwrapped"
   ];
 
-  hosts.tejingdesk.nixos.cfg = { my, pkgs, ...}: {
+  hosts.tejingdesk.nixos.cfg = { lib, my, pkgs, ... }: {
     programs.steam.enable = true;
 
     programs.steam.package = (my.overlays.steam-fix-screensaver pkgs pkgs).steam.overrideAttrs (old: {
@@ -41,11 +41,10 @@
       in (old.buildCommand or "") + ''
         mv $out/bin/steam $out/bin/steam-unfiltered
         cat <<EOF >$out/bin/steam
-        #!/bin/bash
+        #!${lib.getExe pkgs.bash}
         ${pkgs.faketty}/bin/faketty $out/bin/steam-unfiltered "\$@" |& ${pkgs.gnused}/bin/sed -nuf ${sedscript}
         EOF
         chmod a+x $out/bin/steam
-        patchShebangs --host $out/bin/steam
       '';
     });
 

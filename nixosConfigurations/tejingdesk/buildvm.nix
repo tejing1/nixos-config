@@ -19,9 +19,6 @@
       services.xserver.displayManager.autoLogin.user = "tejing";
       security.sudo.wheelNeedsPassword = false;
     }))
-    (mkIf my.isBuildVm {
-      systemd.tmpfiles.rules = [ "d ${my.command-not-found.stateDir} 755 root root -" ];
-    })
     {
       virtualisation.vmVariant.imports = [ vmVariant ];
       virtualisation.vmVariantWithBootLoader.imports = [ vmVariant vmVariantWithBootLoader ];

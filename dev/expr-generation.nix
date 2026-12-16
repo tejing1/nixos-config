@@ -688,7 +688,12 @@ let
     );
   };
 
-  nixExprType = types.attrTag (mapAttrs (n: v: mkOption { inherit (v) type; }) (filterAttrs (n: v: v ? type) nodes)) // { description = "nix expression syntax tree"; };
+  nixExprType = types.attrTag (mapAttrs (n: v: mkOption { inherit (v) type; }) (filterAttrs (n: v: v ? type) nodes)) // {
+    description = "nix expression syntax tree";
+    # Necessary to avoid infrec in nixpkgs 26.05 and later:
+    getSubModules = null;
+    substSubModules = null;
+  };
   normalizeNixExpr = ctx: switchAttrTag tagValue (mapAttrs (n: v: v.normalize ctx) (filterAttrs (n: v: v ? normalize) nodes));
   renderNixExpr = ctx: switchAttrTag (name: throw "renderNixExpr: unknown tag ${name}") (mapAttrs (n: v: v.render ctx) (filterAttrs (n: v: v ? render) nodes));
 

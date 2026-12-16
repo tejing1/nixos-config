@@ -258,29 +258,29 @@
 
       programs.ssh.enable = true;
       programs.ssh.enableDefaultConfig = false;
-      programs.ssh.matchBlocks = {
+      programs.ssh.settings = {
         "*" = {
           # Global settings would go here
         };
         "rsync.net" = {
-          hostname = "de1348.rsync.net";
-          user = "de1348";
+          HostName = "de1348.rsync.net";
+          User = "de1348";
         };
         tejingdroid-nix = {
-          hostname = "192.168.0.131";
-          extraOptions.HostKeyAlias = "tejingdroid-nix";
-          user = "nix-on-droid";
-          port = 49008;
+          HostName = "192.168.0.131";
+          HostKeyAlias = "tejingdroid-nix";
+          User = "nix-on-droid";
+          Port = 49008;
         };
         tejingdroid-termux = {
-          hostname = "192.168.0.131";
-          extraOptions.HostKeyAlias = "tejingdroid-termux";
-          user = "u0_a323";
-          port = 8022;
+          HostName = "192.168.0.131";
+          HostKeyAlias = "tejingdroid-termux";
+          User = "u0_a323";
+          Port = 8022;
         };
         tejingphone = {
-          hostname = "192.168.0.209";
-          extraOptions.HostKeyAlias = "tejingphone";
+          HostName = "192.168.0.209";
+          HostKeyAlias = "tejingphone";
         };
       };
     };

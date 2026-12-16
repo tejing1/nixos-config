@@ -11,11 +11,13 @@
         github-cli
         git-absorb
         nixpkgs-review
-        coq
         # perhaps this should be left to individual development environments?
         ruby
         ghc
         calc
+      ;
+      inherit (pkgs.rocqPackages)
+        coq
       ;
     };
 

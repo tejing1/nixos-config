@@ -71,10 +71,6 @@
         networking.firewall.allowedTCPPorts = [ 62813 ];
         networking.firewall.allowedUDPPorts = [ 62813 ];
       }
-      {
-        programs.adb.enable = true;
-        users.users.tejing.extraGroups = [ "adbusers" ];
-      }
     ];
   };
 }

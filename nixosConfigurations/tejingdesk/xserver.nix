@@ -1,6 +1,7 @@
 {
   my.nixpkgs.allowUnfreePackages = [
     "nvidia-x11"
+    "nvidia-kernel-modules"
     "nvidia-settings"
   ];
 
@@ -15,6 +16,7 @@
 
     # GeForce GTX 970 is too old for the open drivers
     hardware.nvidia.open = false;
+    hardware.nvidia.branch = "legacy_580";
 
     # Enable experimental nvidia_drm framebuffer console
     hardware.nvidia.modesetting.enable = true;

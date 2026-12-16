@@ -28,7 +28,7 @@ in
         fi
       done
       cat "$file"'';
-    inputs = [ pkgs.coreutils pkgs.lockfileProgs ];
+    inputs = [ pkgs.coreutils pkgs.lockfile-progs ];
   };
 
   # Useful for simple filters
@@ -214,7 +214,7 @@ in
           curl -b "$cookiefile" -c "$cookiefile" --no-alpn -fsSLm 15 -A ${escapeShellArg innocuousUserAgent} "$api_domain/cms/v2$bucket/episodes?season_id=$season_id" -G -d "$params" | jq '.items[]' -c || { eval "$restore_opts"; return 1; }
       done
       eval "$restore_opts"'';
-    inputs = [ pkgs.curl pkgs.jq pkgs.lockfileProgs ];
+    inputs = [ pkgs.curl pkgs.jq pkgs.lockfile-progs ];
   };
   # Parse crunchyroll api. Always pair with the crunchyroll fetcher.
   parse.crunchyroll = {

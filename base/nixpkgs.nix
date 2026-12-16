@@ -186,11 +186,11 @@ in
       merge = mergeOneOption;
     };
 
-    my.nixpkgs.release = "25.11";
+    my.nixpkgs.release = "26.11";
 
     my.flake.inputs = {
-      nixpkgs.url          = "github:NixOS/nixpkgs/nixos-${my.nixpkgs.release}";
-      nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+      nixpkgs.url          = "https://channels.nixos.org/nixos-${my.nixpkgs.release}/nixexprs.tar.zst";
+      nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     };
 
     my.nixpkgs.config.allowUnfreePredicate = pkg: any (reg: isList (match reg (getName pkg))) my.nixpkgs.allowUnfreePackages;

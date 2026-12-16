@@ -11,10 +11,9 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
       url = "github:hercules-ci/flake-parts";
     };
-    flake-programdb.url = "github:tejing1/flake-programdb";
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.11";
     };
     home-manager-unstable = {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -24,8 +23,8 @@
       flake = false;
       url = "github:tejing1/mobile-nixos/tejingphone";
     };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     vieb-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:tejing1/vieb-nix";
@@ -49,7 +48,6 @@
       conf/news/fpentry.nix
       conf/nix/fpentry.nix
       conf/nix/registry.nix
-      conf/shell/command-not-found.nix
       conf/shell/fpentry.nix
       conf/tejing/fpentry.nix
       conf/users.nix
@@ -91,7 +89,6 @@
       nixosConfigurations/tejingdesk/buildvm.nix
       nixosConfigurations/tejingdesk/console.nix
       nixosConfigurations/tejingdesk/cpu.nix
-      nixosConfigurations/tejingdesk/customization.nix
       nixosConfigurations/tejingdesk/disks.nix
       nixosConfigurations/tejingdesk/displaymanager.nix
       nixosConfigurations/tejingdesk/emulation.nix
@@ -101,7 +98,6 @@
       nixosConfigurations/tejingdesk/nixos.nix
       nixosConfigurations/tejingdesk/optin-state.nix
       nixosConfigurations/tejingdesk/root.nix
-      nixosConfigurations/tejingdesk/security.nix
       nixosConfigurations/tejingdesk/sound.nix
       nixosConfigurations/tejingdesk/ssh.nix
       nixosConfigurations/tejingdesk/time.nix

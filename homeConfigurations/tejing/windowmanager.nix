@@ -5,8 +5,6 @@
     home.packages = builtins.attrValues {
       inherit (pkgs)
         xclip
-      ;
-      inherit (pkgs.xorg)
         xev # mainly useful for figuring out keybinds
       ;
     };
@@ -19,7 +17,7 @@
       Install.WantedBy = [ "graphical-session.target" ];
       # It's important that the screensaver fully locks before dpms engages... otherwise it doesn't seem to lock at all :-/
       # since dpms is set to engage at 600 seconds, I have it set to notify at 530 seconds and lock at 530+60=590 seconds
-      Service.ExecStartPre = "-${pkgs.xorg.xset}/bin/xset s 530 60";
+      Service.ExecStartPre = "-${pkgs.xset}/bin/xset s 530 60";
       Service.ExecStart = "${pkgs.xss-lock}/bin/xss-lock -n ${
         mkShellScript "mylocknotify" {
           inputs = builtins.attrValues {
@@ -32,8 +30,7 @@
       } -s \${XDG_SESSION_ID} -- ${
         mkShellScript "mylockcmd" {
           inputs = builtins.attrValues {
-            inherit (pkgs) dbus dunst systemd i3lock;
-            inherit (pkgs.xorg) xset;
+            inherit (pkgs) dbus dunst systemd i3lock xset;
           };
           execer = [
             "cannot:${pkgs.systemd}/bin/systemctl"
@@ -327,11 +324,16 @@
     gtk.font = { package = pkgs.nerd-fonts.dejavu-sans-mono; name = "DejaVuSansM Nerd Font"; size = 8; };
     gtk.iconTheme = { package = pkgs.arc-icon-theme; name = "Arc"; };
     gtk.theme = { package = pkgs.arc-theme; name = "Arc-Dark"; };
+    gtk.gtk4.theme = config.gtk.theme; # Former default, silences warning.
 
     # xdg-desktop-portal-gtk reads this, and electron then reads from the portal
     dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
 
-    home.pointerCursor = { package = pkgs.numix-cursor-theme; name = "Numix-Cursor-Light"; size = 24; x11.enable = true; };
+    home.pointerCursor.enable = true;
+    home.pointerCursor.x11.enable = true;
+    home.pointerCursor.package = pkgs.numix-cursor-theme;
+    home.pointerCursor.name = "Numix-Cursor-Light";
+    home.pointerCursor.size = 24;
   };
 }

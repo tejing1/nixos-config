@@ -7,7 +7,8 @@
   openal,
   openjdk,
   stdenv,
-  xorg,
+  libxxf86vm,
+  xrandr,
   copyDesktopItems,
   makeDesktopItem,
   writeScript,
@@ -53,7 +54,7 @@ stdenv.mkDerivation (finalAttrs: {
     makeWrapper
   ];
   buildInputs = [
-    xorg.libXxf86vm
+    libxxf86vm
     openal
     libGL
   ];
@@ -88,7 +89,7 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix PATH : ${
         lib.makeBinPath [
           openjdk
-          xorg.xrandr
+          xrandr
         ]
       } \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath finalAttrs.buildInputs} \
