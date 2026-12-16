@@ -11,7 +11,7 @@
     xsession.windowManager.i3.config.startup = [
       { command = "${my.launch.term} app weechat ${pkgs.weechat}/bin/weechat"; always = false; notification = false; }
       { command = "${my.pwarun} discord https://discord.com/app";always = false; notification = false; }
-      { command = "${my.pwarun} element https://app.element.io";always = false; notification = false; }
+      { command = "${my.pwarun} element https://app.element.io/#/home";always = false; notification = false; }
       { command = "${my.pwarun} discourse https://discourse.nixos.org/latest";always = false; notification = false; }
       { command = "${my.launch} app signal ${lib.getExe pkgsFrom.unstable.signal-desktop}";always = false; notification = false; }
     ];
