@@ -17,6 +17,11 @@
         ];
       } (builtins.readFile ./yt-dlp)).pkg;
     };
+
+    xdg.configFile."yt-dlp/config".text = ''
+      --remote-components ejs:github
+    '';
+
     programs.mpv.enable = true;
     programs.mpv.config = {
       osc = false;
