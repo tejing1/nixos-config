@@ -58,10 +58,14 @@
       method.insert = cfg.connection.down_percent,  private|const|string,  "80"
     '';
     start_rtorrent = my.lib.mkShellScript "start-rtorrent" {
-      inputs = [ pkgs.rtorrent ];
+      inputs = [ pkgs.coreutils pkgs.rtorrent ];
       execer = [ "cannot:${pkgs.rtorrent}/bin/rtorrent" ];
     } ''
-      exec rtorrent -I -n -o import=${rtorrent_config} -o import=${./rtorrent.rc}
+      if ! rtorrent -I -n -o import=${rtorrent_config} -o import=${./rtorrent.rc}; then
+        while true; do
+          sleep 300
+        done
+      fi
     '';
 
     clear_stale_lock = my.lib.mkShellScript "clear-stale-rtorrent-lock" {
@@ -90,9 +94,25 @@
       execer = [ "cannot:${pkgs.tmux}/bin/tmux" ]; # False, but doesn't matter here
     } ''
       ${tmux_cmd} send-keys -t rtorrent:rtorrent C-q
-      while ${tmux_cmd} -N has-session; do
+      declare -i count=0
+      while [ $count -lt 30 ]; do
         sleep 0.5
+        count+=1
+        ${tmux_cmd} -N has-session || exit 0
       done
+      ${tmux_cmd} send-keys -t rtorrent:rtorrent C-c
+      while [ $count -lt 40 ]; do
+        sleep 0.5
+        count+=1
+        ${tmux_cmd} -N has-session || exit 0
+      done
+      ${tmux_cmd} kill-pane -t rtorrent:rtorrent
+      while [ $count -lt 50 ]; do
+        sleep 0.5
+        count+=1
+        ${tmux_cmd} -N has-session || exit 0
+      done
+      ${tmux_cmd} kill-server
     '';
 
     rtorrent-attach = my.lib.mkShellScript "rtorrent-attach" {

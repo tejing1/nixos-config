@@ -3,9 +3,6 @@
 # Capture startup time
 method.insert = system.startup_time, value|const, (system.time)
 
-# Default to UTF-8 encoding (not clear on *precisely* what this does...)
-encoding.add = utf8
-
 # Set reasonable umask
 system.umask.set = (cfg.umask)
 
@@ -36,7 +33,8 @@ system.umask.set = (cfg.umask)
 #   Levels = critical error warn notice info debug
 #   Groups = connection_* dht_* peer_* rpc_* storage_* thread_* tracker_* torrent_*
 log.open_file = "log", (cat, (cfg.path.logdir), "/rtorrent-", (system.startup_time), ".log")
-log.add_output = "info", "log"
+log.add_output = "errors", "log"
+log.add_output = "events", "log"
 
 execute.nothrow = (cfg.cmd.rm),-f,--,(cat, (cfg.path.logdir), "/execute.log"),(cat, (cfg.path.logdir), "/xmlrpc.log")
 log.execute = (cat, (cfg.path.logdir), "/execute.log")
@@ -110,29 +108,26 @@ dht.mode.set = on
 # Enable Peer Exchange (find peers by asking other peers)
 protocol.pex.set = yes
 
-# Enable contacting UDP trackers (often less "official" than tcp trackers)
-trackers.use_udp.set = yes
-
 # Bootstrap the DHT after startup, just in case all our cached nodes are gone
 # TODO: consolidate into a single method call?
 # TODO: make configurable?
 # TODO: make manual? decide
-schedule2 = dht_bootstrap_1, 5, 0, "dht.add_node=router.utorrent.com:6881"
-schedule2 = dht_bootstrap_2, 5, 0, "dht.add_node=dht.transmissionbt.com:6881"
-schedule2 = dht_bootstrap_3, 5, 0, "dht.add_node=router.bitcomet.com:6881"
-schedule2 = dht_bootstrap_4, 5, 0, "dht.add_node=dht.aelitis.com:6881"
+schedule = dht_bootstrap_1, 5, 0, "dht.add_node=router.utorrent.com:6881"
+schedule = dht_bootstrap_2, 5, 0, "dht.add_node=dht.transmissionbt.com:6881"
+#schedule = dht_bootstrap_3, 5, 0, "dht.add_node=router.bitcomet.com:6881"
+schedule = dht_bootstrap_4, 5, 0, "dht.add_node=dht.aelitis.com:6881"
 
 
 ### CONNECTIVITY
 
 # Listening port for incoming peer traffic (fixed; you can also randomize it)
-network.port_range.set = (cat,(cfg.port.tcp),"-",(cfg.port.tcp))
+network.listen.port.range.set = (cat,(cfg.port.tcp),"-",(cfg.port.tcp))
 
 # Listening port for incoming DHT queries
-dht.port.set = (cfg.port.udp)
+dht.override_port.set = (cfg.port.udp)
 
 # Enable protocol encryption where possible (to evade packet inspection)
-protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
+protocol.encryption.set = prefer
 
 network.http.dns_cache_timeout.set = 25
 ##network.http.capath.set = "/etc/ssl/certs"
@@ -143,11 +138,11 @@ network.http.dns_cache_timeout.set = 25
 # Get public IP address without the need of having dynamic DNS service, also works from behind NAT, through tunnel
 method.insert = get_public_ip_address, simple|private, "execute.capture=(cfg.cmd.bash),-c,(cat,\"eval echo -n \$(\",(cfg.cmd.dig),\" -4 TXT +short o-o.myaddr.l.google.com @ns1.google.com)\")"
 # The IP address reported to the tracker. (ip) This handles dynamic IP's as well.
-schedule2 = ip_tick, 0, 1800, "network.local_address.set=(get_public_ip_address)"
+schedule = ip_tick, 0, 1800, "network.local_address.set=(get_public_ip_address)"
 
 # Forward ports through the NAT
-schedule2 = forward_port_tcp, 0, 1800, "execute.throw=(cfg.cmd.natpmpc),-a,(network.listen.port),(network.listen.port),tcp,1810"
-schedule2 = forward_port_udp, 0, 1800, "execute.throw=(cfg.cmd.natpmpc),-a,(dht.port),           (dht.port),           udp,1810"
+schedule = forward_port_tcp, 0, 1800, "execute.throw=(cfg.cmd.natpmpc),-a,(network.listen.port),(network.listen.port),tcp,1810"
+schedule = forward_port_udp, 0, 1800, "execute.throw=(cfg.cmd.natpmpc),-a,(dht.port),           (dht.port),           udp,1810"
 
 
 ### LOADING
@@ -243,4 +238,4 @@ method.insert = d.last_scrape.check, simple|private, "branch={d.custom=tm_last_s
 method.set_key = event.download.inserted_new, ~last_scrape_i, "d.last_scrape.set="
 
 # check for update every 5 minutes (300 sec) and update scrape info for transferring torrents in every 10 minutes (600-20=580 sec) and for non-transferring ones in every 12 hours (43200-20=43180 sec)
-schedule2 = last_scrape_t, 300, 300, "d.multicall2=default,\"branch=\\\"or={d.up.rate=,d.down.rate=}\\\",d.last_scrape.check=$cfg.scrape_interval.active=,d.last_scrape.check=$cfg.scrape_interval.idle=\""
+schedule = last_scrape_t, 300, 300, "d.multicall2=default,\"branch=\\\"or={d.up.rate=,d.down.rate=}\\\",d.last_scrape.check=$cfg.scrape_interval.active=,d.last_scrape.check=$cfg.scrape_interval.idle=\""
