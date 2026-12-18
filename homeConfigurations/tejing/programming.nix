@@ -5,7 +5,7 @@
     my.overlays.gh-urxvt-fix-termenv
   ];
 
-  users.tejing.hm.cfg = { my, pkgs, ... }: {
+  users.tejing.hm.cfg = { lib, my, pkgs, ... }: {
     home.packages = builtins.attrValues {
       inherit (pkgs)
         github-cli
@@ -52,7 +52,9 @@
 
     # Workaround for https://github.com/nix-community/nix-direnv/issues/786
     # Should be unnecessary once nix-direnv's version is greater than 3.2.0
-    programs.direnv.stdlib = ''
+    programs.direnv.stdlib = let
+      cond = lib.versionAtLeast "3.2.0" pkgs.nix-direnv.version;
+    in lib.mkIf (lib.warnIfNot cond "Remove obsolete workaround in ${__curPos.file} line ${toString __curPos.line}" cond) ''
       _nix_refresh_gcroots() { :; }
     '';
 
