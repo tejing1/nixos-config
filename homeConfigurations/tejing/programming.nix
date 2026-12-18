@@ -50,6 +50,12 @@
       hide_env_diff = true;
     };
 
+    # Workaround for https://github.com/nix-community/nix-direnv/issues/786
+    # Should be unnecessary once nix-direnv's version is greater than 3.2.0
+    programs.direnv.stdlib = ''
+      _nix_refresh_gcroots() { :; }
+    '';
+
     # Retain build deps for building my moonlander firmware
     xdg.configFile.".moonlander-firmware-buildTools".source = my.pkgs.moonlander-firmware.buildTools;
   };
