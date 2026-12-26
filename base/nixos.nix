@@ -55,8 +55,7 @@ in
             default = {};
             description = "Host-specific nixos configuration settings.";
             apply = modules: config.nixpkgs.src.lib.nixosSystem {
-              # FIXME: Changes generation hash, but I do want it after comparison is no longer needed:
-              # prefix = [ "hosts" name "nixos" "cfg" ];
+              prefix = [ "hosts" name "nixos" "cfg" ];
               inherit (config.nixos) specialArgs;
               inherit modules;
             };
